@@ -1,4 +1,3 @@
-import React from "react";
 import Slider from "../../components/Slider/Slider";
 import { Helmet } from "react-helmet";
 import CraftItems from "../../components/CraftItems/CraftItems";
@@ -15,7 +14,7 @@ const Home = () => {
       </Helmet>
       <Slider></Slider>
       <CraftItems items={items}></CraftItems>
-      <Exhibitions items={items}></Exhibitions>
+      <Exhibitions></Exhibitions>
       <BdArtDiscription></BdArtDiscription>
     </div>
   );

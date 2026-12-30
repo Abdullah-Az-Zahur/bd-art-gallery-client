@@ -1,64 +1,53 @@
-import React, { useContext } from "react";
+import { useState } from "react";
 import Swal from "sweetalert2";
-import { AuthContext } from "../../providers/AuthProvider";
 import { Helmet } from "react-helmet";
+import { apiFetch, readApiResponse } from "../../lib/api";
+import { uploadArtworkImage } from "../../lib/cloudinary";
 
 const AddItems = () => {
-  const { user } = useContext(AuthContext);
+  const [imageFile, setImageFile] = useState(null);
+  const [uploading, setUploading] = useState(false);
 
-  const handleAddCoffee = (event) => {
+  const handleAddCoffee = async (event) => {
     event.preventDefault();
 
     const form = event.target;
+    if (!imageFile) {
+      await Swal.fire("Choose an artwork image", "Upload a JPG, PNG, or WebP image before saving.", "info");
+      return;
+    }
 
-    const name = form.name.value;
-    const price = form.price.value;
-    const subcategory = form.subcategory.value;
-    const shortDescription = form.shortDescription.value;
-    const rating = form.rating.value;
-    const customization = form.customization.value;
-    const stockStatus = form.stockStatus.value;
-    const photo = form.photo.value;
-    const processing_time = form.processing_time.value;
-    const userName = user.displayName;
-    const userEmail = user.email;
-
-    const newItem = {
-      name,
-      price,
-      subcategory,
-      shortDescription,
-      rating,
-      customization,
-      stockStatus,
-      photo,
-      processing_time,
-      userName,
-      userEmail,
-    };
-
-    console.log(newItem);
-
-    // send data to the server
-    fetch("https://bd-art-gallery-server.vercel.app/items", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-      },
-      body: JSON.stringify(newItem),
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        console.log(data);
-        if (data.insertedId) {
-          Swal.fire({
-            title: "Success!",
-            text: "Item Added Successfully",
-            icon: "success",
-            confirmButtonText: "Cool",
-          });
-        }
+    setUploading(true);
+    try {
+      const photo = await uploadArtworkImage(imageFile);
+      const newItem = {
+        name: form.name.value,
+        price: form.price.value,
+        subcategory: form.subcategory.value,
+        shortDescription: form.shortDescription.value,
+        rating: form.rating.value,
+        customization: form.customization.value,
+        stockStatus: form.stockStatus.value,
+        photo,
+        processing_time: form.processing_time.value,
+      };
+      await readApiResponse(await apiFetch("/items", {
+        method: "POST",
+        body: JSON.stringify(newItem),
+      }));
+      form.reset();
+      setImageFile(null);
+      await Swal.fire({
+        title: "Success!",
+        text: "Item added successfully.",
+        icon: "success",
+        confirmButtonText: "Cool",
       });
+    } catch (error) {
+      await Swal.fire("Unable to add artwork", error.message, "error");
+    } finally {
+      setUploading(false);
+    }
   };
 
   return (
@@ -68,9 +57,10 @@ const AddItems = () => {
           BD Art Gallery | Add Item
         </title>
       </Helmet>
-      <div className="bg-[#F4F3F0] p-24">
-        <h2 className="text-3xl font-extrabold">Add Craft Item</h2>
-        <form onSubmit={handleAddCoffee}>
+      <div className="editor-card">
+        <p className="eyebrow">YOUR STUDIO</p>
+        <h2>Add a piece to the gallery</h2>
+        <form onSubmit={handleAddCoffee} className="editor-form">
           {/* form name and quantity row */}
           <div className="md:flex mb-8">
             <div className="form-control md:w-1/2">
@@ -113,9 +103,10 @@ const AddItems = () => {
               <select
                 name="subcategory"
                 className="select select-bordered w-full max-w-xs"
+                defaultValue=""
                 required
               >
-                <option disabled selected>
+                <option value="" disabled>
                   Select Your category
                 </option>
                 <option value="Landscape Painting">Landscape Painting</option>
@@ -167,9 +158,10 @@ const AddItems = () => {
               <select
                 name="customization"
                 className="select select-bordered w-full max-w-xs"
+                defaultValue=""
                 required
               >
-                <option disabled selected>
+                <option value="" disabled>
                   customization ?
                 </option>
                 <option value="yes">Yes</option>
@@ -186,9 +178,10 @@ const AddItems = () => {
               <select
                 name="stockStatus"
                 className="select select-bordered w-full max-w-xs"
+                defaultValue=""
                 required
               >
-                <option disabled selected>
+                <option value="" disabled>
                   Available ?
                 </option>
                 <option value="stock">In stock</option>
@@ -210,24 +203,29 @@ const AddItems = () => {
               </label>
             </div>
           </div>
-          {/* form Photo url row */}
+          {/* artwork image upload */}
           <div className="mb-8">
             <div className="form-control w-full">
               <label className="label">
-                <span className="label-text">Photo URL</span>
+                <span className="label-text" id="photo-label">Artwork image</span>
               </label>
-              <label className="input-group">
-                <input
-                  type="text"
-                  name="photo"
-                  placeholder="Photo URL"
-                  className="input input-bordered w-full"
-                  required
-                />
-              </label>
+              <input
+                type="file"
+                id="photo"
+                name="photo"
+                aria-labelledby="photo-label"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(event) => setImageFile(event.target.files?.[0] || null)}
+                className="image-upload-input"
+                required
+              />
+              <span className="image-upload-help">JPG, PNG, or WebP · up to 10 MB</span>
+              {imageFile && <span className="image-upload-name">{imageFile.name}</span>}
             </div>
           </div>
-          <input type="submit" value="Add Item" className="btn btn-block" />
+          <button type="submit" disabled={uploading} className="button button-primary editor-submit">
+            {uploading ? "Uploading image and saving..." : "Add artwork"}
+          </button>
         </form>
       </div>
     </div>

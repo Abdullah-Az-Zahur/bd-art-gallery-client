@@ -1,67 +1,33 @@
-import React from "react";
+import { Link } from "react-router-dom";
 
-const Exhibitions = ({ items }) => {
-  const [
-    {
-      _id,
-      name,
-      price,
-      subcategory,
-      shortDescription,
-      rating,
-      customization,
-      stockStatus,
-      photo,
-      userName,
-      userEmail,
-    },
-  ] = items;
+const styles = [
+  { title: "Landscapes", image: "/landscapePainting.jpg", note: "Quiet scenes, vivid places" },
+  { title: "Watercolour", image: "/WatercolourPainting.jpg", note: "Colour with a lighter touch" },
+  { title: "Portraits", image: "/PortraitDrawing.jpg", note: "People, presence, personality" },
+];
 
-  return (
-    <div className="mt-12">
-      <div className="text-center mb-5" data-aos="fade-up">
-        <h3 className="font-semibold text-3xl animate__animated animate__bounce ">
-          Exhibitions
-        </h3>
-        <hr className="my-3" />
+const Exhibitions = () => (
+  <section className="style-section">
+    <div className="section-heading">
+      <div>
+        <p className="eyebrow">A FEW WAYS TO EXPLORE</p>
+        <h2>Every medium has <em>a mood.</em></h2>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div className="card bg-base-100 shadow-xl">
-          <figure>
-            <img src="https://i.ibb.co/vwkrKGf/landscape-Painting.jpg" alt="Shoes" />
-          </figure>
-          <div className="card-body">
-            <h2 className="card-title text-center items-center mx-auto">
-              landscape Painting
-            </h2>
-            <p className="mt-3 text-center">7 Aug 2024</p>
-          </div>
-        </div>
-        <div className="card bg-base-100 shadow-xl">
-          <figure>
-            <img src="https://i.ibb.co/YX3LbCD/Portrait-Drawing.jpg" alt="Shoes" />
-          </figure>
-          <div className="card-body">
-            <h2 className="card-title text-center items-center mx-auto">
-            Portrait Drawing
-            </h2>
-            <p className="mt-3 text-center">15 Aug 2024</p>
-          </div>
-        </div>
-        <div className="card bg-base-100 shadow-xl">
-          <figure>
-            <img src="https://i.ibb.co/Yp4N4np/Watercolour-Painting.jpg" alt="Shoes" />
-          </figure>
-          <div className="card-body">
-            <h2 className="card-title text-center items-center mx-auto">
-            Watercolour Painting
-            </h2>
-            <p className="mt-3 text-center">19 Aug 2024</p>
-          </div>
-        </div>
-      </div>
+      <Link to="/allItems" className="text-link">Browse the gallery <span aria-hidden="true">↗</span></Link>
     </div>
-  );
-};
+    <div className="style-grid">
+      {styles.map((style) => (
+        <Link key={style.title} to="/allItems" className="style-card">
+          <img src={style.image} alt="" loading="lazy" />
+          <span className="style-caption">
+            <strong>{style.title}</strong>
+            <span>{style.note}</span>
+          </span>
+          <span className="style-arrow" aria-hidden="true">↗</span>
+        </Link>
+      ))}
+    </div>
+  </section>
+);
 
 export default Exhibitions;

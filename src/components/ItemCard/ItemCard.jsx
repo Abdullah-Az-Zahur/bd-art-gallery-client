@@ -1,40 +1,36 @@
-import React from "react";
 import { Link } from "react-router-dom";
-import { FaDollarSign } from "react-icons/fa";
+import PropTypes from "prop-types";
 
 const ItemCard = ({ item }) => {
-  const {
-    _id,
-    name,
-    price,
-    subcategory,
-    shortDescription,
-    rating,
-    customization,
-    stockStatus,
-    photo,
-    userName,
-    userEmail,
-  } = item;
+  const { _id, name, price, subcategory, shortDescription, photo } = item;
 
   return (
-    <div className="card card-side bg-base-100 shadow-xl ">
-      <figure className="w-1/2">
-        <img className=""
-          src={photo}
-          alt="Movie"
-        />
-      </figure>
-      <div className="card-body w-full">
-        <h2 className="card-title">Name of the art : {name}</h2>
-        <p>{shortDescription}</p>
-        <p className="flex items-center">Price: {price}  <FaDollarSign /></p>
-        <div className="card-actions justify-end">
-          <Link to={`/ItemDetails/${_id}`} className="btn btn-primary">View Details</Link>
+    <article className="art-card">
+      <Link to={`/ItemDetails/${_id}`} className="art-image">
+        <img src={photo} alt={name} loading="lazy" />
+        {subcategory && <span className="art-category">{subcategory}</span>}
+      </Link>
+      <div className="art-info">
+        <div className="art-title-row">
+          <h3>{name}</h3>
+          <span className="art-price">৳{price}</span>
         </div>
+        <p>{shortDescription}</p>
+        <Link to={`/ItemDetails/${_id}`} className="text-link">Discover this piece <span aria-hidden="true">↗</span></Link>
       </div>
-    </div>
+    </article>
   );
+};
+
+ItemCard.propTypes = {
+  item: PropTypes.shape({
+    _id: PropTypes.string.isRequired,
+    name: PropTypes.string.isRequired,
+    price: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+    subcategory: PropTypes.string,
+    shortDescription: PropTypes.string,
+    photo: PropTypes.string.isRequired,
+  }).isRequired,
 };
 
 export default ItemCard;

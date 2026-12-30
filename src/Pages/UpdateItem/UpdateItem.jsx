@@ -1,5 +1,6 @@
 import { useLoaderData } from "react-router-dom";
 import Swal from "sweetalert2";
+import { apiFetch, readApiResponse } from "../../lib/api";
 
 const UpdateItem = () => {
   const item = useLoaderData();
@@ -15,8 +16,6 @@ const UpdateItem = () => {
     stockStatus,
     photo,
     processing_time,
-    userName,
-    userEmail,
   } = item;
 
   const handleUpdateItem = (event) => {
@@ -44,23 +43,14 @@ const UpdateItem = () => {
       stockStatus,
       photo,
       processing_time,
-      userName,
-      userEmail,
     };
 
-    console.log(updatedItem);
-
-    // send data to the server
-    fetch(`https://bd-art-gallery-server.vercel.app/items/${_id}`, {
+    apiFetch(`/items/${_id}`, {
       method: "PUT",
-      headers: {
-        "content-type": "application/json",
-      },
       body: JSON.stringify(updatedItem),
     })
-      .then((res) => res.json())
+      .then(readApiResponse)
       .then((data) => {
-        console.log(data);
         if (data.modifiedCount > 0) {
           Swal.fire({
             title: "Success!",
@@ -69,13 +59,15 @@ const UpdateItem = () => {
             confirmButtonText: "Cool",
           });
         }
-      });
+      })
+      .catch((error) => Swal.fire("Unable to update artwork", error.message, "error"));
   };
 
   return (
-    <div className="bg-[#F4F3F0] p-24">
-      <h2 className="text-3xl font-extrabold">Update Craft Item</h2>
-      <form onSubmit={handleUpdateItem}>
+    <div className="editor-card">
+      <p className="eyebrow">YOUR STUDIO</p>
+      <h2>Update your artwork</h2>
+      <form onSubmit={handleUpdateItem} className="editor-form">
         {/* form name and quantity row */}
         <div className="md:flex mb-8">
           <div className="form-control md:w-1/2">
@@ -120,11 +112,9 @@ const UpdateItem = () => {
             <select
               name="subcategory"
               className="select select-bordered w-full max-w-xs"
+              defaultValue={subcategory}
               required
             >
-              <option disabled selected>
-                {subcategory}
-              </option>
               <option value="Landscape Painting">Landscape Painting</option>
               <option value="Portrait Drawing">Portrait Drawing</option>
               <option value="Watercolour Painting">Watercolour Painting</option>
@@ -174,11 +164,9 @@ const UpdateItem = () => {
             <select
               name="customization"
               className="select select-bordered w-full max-w-xs"
+              defaultValue={customization}
               required
             >
-              <option disabled selected>
-                {customization}
-              </option>
               <option value="yes">Yes</option>
               <option value="no">No</option>
             </select>
@@ -193,11 +181,9 @@ const UpdateItem = () => {
             <select
               name="stockStatus"
               className="select select-bordered w-full max-w-xs"
+              defaultValue={stockStatus}
               required
             >
-              <option disabled selected>
-                {stockStatus}
-              </option>
               <option value="stock">In stock</option>
               <option value="order">Made to Order</option>
             </select>
@@ -236,7 +222,7 @@ const UpdateItem = () => {
             </label>
           </div>
         </div>
-        <input type="submit" value="Update Item" className="btn btn-block" />
+        <input type="submit" value="Save changes" className="button button-primary editor-submit" />
       </form>
     </div>
   );
