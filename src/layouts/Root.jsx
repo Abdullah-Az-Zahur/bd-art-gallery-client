@@ -5,9 +5,11 @@ import Footer from "../components/Footer/Footer";
 
 const Root = () => {
     return (
-        <div className="container mx-auto">
+        <div className="site-layout">
             <Navbar></Navbar>
-            <Outlet></Outlet>
+            <main className="page-shell">
+                <Outlet></Outlet>
+            </main>
             <Footer></Footer>
         </div>
     );

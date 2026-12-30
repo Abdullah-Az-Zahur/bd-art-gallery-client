@@ -1,128 +1,87 @@
 import { useContext, useEffect, useState } from "react";
-import { AuthContext } from "../../providers/AuthProvider";
-import Swal from "sweetalert2";
-import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet";
+import { Link } from "react-router-dom";
+import Swal from "sweetalert2";
+import { apiFetch, readApiResponse } from "../../lib/api";
+import { AuthContext } from "../../providers/AuthProvider";
 
 const MyItem = () => {
   const { user } = useContext(AuthContext);
-  const [item, setItem] = useState([]);
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`https://bd-art-gallery-server.vercel.app/myItems/${user.email}`)
-      .then((res) => res.json())
+    let active = true;
+    apiFetch("/myItems")
+      .then(readApiResponse)
       .then((data) => {
-        setItem(data);
+        if (active) setItems(data);
+      })
+      .catch((error) => Swal.fire("Unable to load your artwork", error.message, "error"))
+      .finally(() => {
+        if (active) setLoading(false);
       });
-  }, [user,item]);
 
-  // useEffect(()=>{
+    return () => {
+      active = false;
+    };
+  }, [user?.email]);
 
-  // },[item])
-
-
-  const handleDelete = (_id) => {
-    Swal.fire({
-      title: "Are you sure?",
-      text: "You won't be able to revert this!",
+  const handleDelete = async (id) => {
+    const confirmation = await Swal.fire({
+      title: "Remove this artwork?",
+      text: "This action cannot be undone.",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
-      confirmButtonText: "Yes, delete it!",
-    }).then((result) => {
-      if (result.isConfirmed) {
-        fetch(`https://bd-art-gallery-server.vercel.app/items/${_id}`,{
-          method: 'DELETE'
-        })
-        .then(res=> res.json())
-        .then(data=>{
-          console.log(data)
-          if (data.deletedCount > 0) {
-            Swal.fire(
-                'Deleted!',
-                'Your Item has been deleted.',
-                'success'
-            )
-            const remaining = item.filter(aItem => aItem._id !== _id);
-            setItem(remaining);
-        }
-        })
-      }
+      confirmButtonText: "Remove artwork",
+      cancelButtonText: "Keep it",
     });
+    if (!confirmation.isConfirmed) return;
+
+    try {
+      await readApiResponse(await apiFetch(`/items/${id}`, { method: "DELETE" }));
+      setItems((current) => current.filter((item) => item._id !== id));
+      await Swal.fire("Artwork removed", "", "success");
+    } catch (error) {
+      await Swal.fire("Unable to remove artwork", error.message, "error");
+    }
   };
 
   return (
-    <div>
-      <Helmet>
-        <title>
-          BD Art Gallery | My Arts
-        </title>
-      </Helmet>
-      <div className="grid md:grid-cols-2 gap-4">
-        {item.map((aItem) => (
-          <div key={aItem._id}>
-            <div>
-              <section className="dark:bg-gray-100 dark:text-gray-800 container mx-auto">
-                <div className="container flex flex-col justify-center p-6 mx-auto sm:py-12 lg:py-24 lg:flex-row lg:justify-between items-center">
-                  <div className="flex items-center justify-center p-6 mt-8 lg:mt-0 h-72 sm:h-80 lg:h-full xl:h-112 2xl:h-128 w-1/2 bg-gray-100 rounded-lg border-2">
-                    <img
-                      src={aItem.photo}
-                      alt=""
-                      className="object-contain h-72 sm:h-80 lg:h-96 xl:h-112 2xl:h-128"
-                    />
-                  </div>
-                  <div className="flex flex-col justify-center p-6 text-center rounded-sm lg:max-w-md xl:max-w-lg lg:text-left w-full h-full">
-                    <h1 className="text-5xl font-bold leading-none sm:text-6xl">
-                      {aItem.name}
-                    </h1>
-                    <p className="my-4">Price: {aItem.price}</p>
-                    <hr />
-                    <p className="my-4">Category: {aItem.subcategory}</p>
-                    <hr />
-                    <p className="my-4">
-                      <span className="font-bold">Description: </span>
-                      {aItem.shortDescription}
-                    </p>
-
-                    <hr />
-                    <div className="my-4">
-                      <p>
-                        <span>customization:</span>
-                        {aItem.customization}
-                      </p>
-                      <p>
-                        <span>Stock Status:</span>
-                        {aItem.stockStatus}
-                      </p>
-                      <p>
-                        <span>Rating:</span>
-                        {aItem.rating}
-                      </p>
-                    </div>
-                    <div className="flex flex-col space-y-4 sm:items-center sm:justify-center sm:flex-row sm:space-y-0 sm:space-x-4 lg:justify-start">
-                      <Link
-                        to={`/updateItem/${aItem._id}`}
-                        className="px-8 py-3 text-lg font-semibold border rounded dark:bg-violet-600 dark:text-gray-50 btn btn-info text-white"
-                      >
-                        Update
-                      </Link>
-                      <button
-                        onClick={() => handleDelete(aItem._id)}
-                        className="px-8 py-3 text-lg font-semibold border rounded dark:bg-violet-600 dark:text-gray-50 btn btn-info text-white"
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </div>
-                </div>
-                {/* <ToastContainer /> */}
-              </section>
-            </div>
-          </div>
-        ))}
+    <section className="owned-art-page">
+      <Helmet><title>My collection | BD Art Gallery</title></Helmet>
+      <div className="page-intro owned-intro">
+        <p className="eyebrow">YOUR STUDIO</p>
+        <h1>Your <em>collection.</em></h1>
+        <p>Manage the artwork you have shared with the gallery.</p>
+        <Link to="/addItem" className="button button-primary">Add a new piece <span aria-hidden="true">↗</span></Link>
       </div>
-    </div>
+      {loading ? (
+        <p className="empty-state">Loading your artwork…</p>
+      ) : items.length ? (
+        <div className="owned-grid">
+          {items.map((item) => (
+            <article className="owned-card" key={item._id}>
+              <img src={item.photo} alt={item.name} />
+              <div className="owned-card-copy">
+                <p className="eyebrow">{item.subcategory}</p>
+                <h2>{item.name}</h2>
+                <p className="owned-price">৳{item.price}</p>
+                <div className="owned-actions">
+                  <Link to={`/updateItem/${item._id}`} className="button button-primary">Edit artwork</Link>
+                  <button type="button" className="button button-outline" onClick={() => handleDelete(item._id)}>Remove</button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div className="empty-state">
+          <p>You haven’t shared any artwork yet.</p>
+          <Link to="/addItem" className="text-link">Add your first piece <span aria-hidden="true">↗</span></Link>
+        </div>
+      )}
+    </section>
   );
 };
 

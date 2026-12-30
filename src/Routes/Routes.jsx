@@ -11,6 +11,7 @@ import MyItem from "../Pages/MyItem/MyItem";
 import ItemDetails from "../Pages/ItemDetails/ItemDetails";
 import UpdateItem from "../Pages/UpdateItem/UpdateItem";
 import CraftItems from "../components/CraftItems/CraftItems";
+import { apiFetch } from "../lib/api";
 
 const router = createBrowserRouter([
   {
@@ -21,7 +22,7 @@ const router = createBrowserRouter([
       {
         path: "/",
         element: <Home></Home>,
-        loader: () => fetch(`https://bd-art-gallery-server.vercel.app/items`),
+        loader: () => apiFetch("/items"),
       },
       {
         path: "/login",
@@ -34,7 +35,7 @@ const router = createBrowserRouter([
       {
         path: "/allItems",
         element: <Allitems></Allitems>,
-        loader: () => fetch("https://bd-art-gallery-server.vercel.app/items"),
+        loader: () => apiFetch("/items"),
       },
       {
         path: "/craftItems",
@@ -48,7 +49,7 @@ const router = createBrowserRouter([
           </PrivateRoutes>
         ),
         loader: ({ params }) =>
-          fetch(`https://bd-art-gallery-server.vercel.app/items/${params.id}`),
+          apiFetch(`/items/${params.id}`),
       },
       {
         path: "/addItem",
@@ -65,7 +66,6 @@ const router = createBrowserRouter([
             <MyItem></MyItem>
           </PrivateRoutes>
         ),
-        // loader:({params}) => fetch(`https://bd-art-gallery-server.vercel.app/myItems/${params.id}`)
       },
       {
         path: "/updateItem/:id",
@@ -75,7 +75,7 @@ const router = createBrowserRouter([
           </PrivateRoutes>
         ),
         loader: ({ params }) =>
-          fetch(`https://bd-art-gallery-server.vercel.app/items/${params.id}`),
+          apiFetch(`/items/${params.id}`),
       },
     ],
   },

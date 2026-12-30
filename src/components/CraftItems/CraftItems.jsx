@@ -1,41 +1,34 @@
-import { useContext } from "react";
-import { AuthContext } from "../../providers/AuthProvider";
-import { Link, Navigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import PropTypes from "prop-types";
 import ItemCard from "../ItemCard/ItemCard";
 
 const CraftItems = ({ items }) => {
-  const { user } = useContext(AuthContext);
-
-  const [
-    {
-      _id,
-      name,
-      price,
-      subcategory,
-      shortDescription,
-      rating,
-      customization,
-      stockStatus,
-      photo,
-      userName,
-      userEmail,
-    },
-  ] = items;
-  console.log(items);
+  const featuredItems = (Array.isArray(items) ? items : []).slice(0, 6);
 
   return (
-    <div className="mt-12">
-      <div className="text-center mb-5" data-aos="fade-up">
-        <h3 className="font-semibold text-3xl animate__animated animate__bounce ">
-          Craft Items
-        </h3>
+    <section className="collection-section">
+      <div className="section-heading">
+        <div>
+          <p className="eyebrow">THE CURATED COLLECTION</p>
+          <h2>Find a piece that feels <em>like you.</em></h2>
+        </div>
+        <Link to="/allItems" className="text-link">View all artwork <span aria-hidden="true">↗</span></Link>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-5 p-8 lg:pl-0 md:pl-0 ">
-        {items.map((item) => (
+      {featuredItems.length ? (
+        <div className="art-grid">
+          {featuredItems.map((item) => (
           <ItemCard key={item._id} item={item}></ItemCard>
-        ))}
-      </div>
-    </div>
+          ))}
+        </div>
+      ) : (
+        <p className="empty-state">The gallery is being refreshed. Please check back soon.</p>
+      )}
+    </section>
   );
 };
+
+CraftItems.propTypes = {
+  items: PropTypes.arrayOf(PropTypes.object),
+};
+
 export default CraftItems;
