@@ -1,4 +1,4 @@
-const API_URL = (import.meta.env.VITE_API_URL || "https://bd-art-gallery-server-kv2f.vercel.app").replace(/\/$/, "");
+const API_URL = (import.meta.env.VITE_API_URL || "https://bd-art-gallery-server.vercel.app").replace(/\/$/, "");
 
 export const apiFetch = (path, options = {}) => {
   const token = localStorage.getItem("bd-art-gallery-token");

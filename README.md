@@ -8,7 +8,7 @@ A React and Vite gallery for discovering and sharing artwork. The frontend is de
 2. Create `.env.local` with:
 
    ```dotenv
-   VITE_API_URL=https://bd-art-gallery-server-kv2f.vercel.app
+   VITE_API_URL=https://bd-art-gallery-server.vercel.app
    VITE_GOOGLE_CLIENT_ID=your-google-oauth-client-id
    ```
 
